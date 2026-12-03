@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+
+#vs code y emulador
+.vscode/
+.idea/deviceHardwareInput.xml

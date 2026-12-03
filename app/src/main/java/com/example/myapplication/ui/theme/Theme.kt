@@ -1,54 +1,55 @@
 package com.example.myapplication.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+// Colores de la app en modo claro
+private val LightColorScheme = lightColorScheme(
+    primary = AzulZaror,
+    onPrimary = Color.White,
+    primaryContainer = AzulZarorClaro,
+    onPrimaryContainer = AzulZarorOscuro,
+    secondary = AmbarZaror,
+    onSecondary = Color.White,
+    secondaryContainer = AmbarZarorClaro,
+    onSecondaryContainer = AmbarZarorOscuro,
+    tertiary = VerdeAzulado,
+    onTertiary = Color.White,
+    background = FondoClaro,
+    surface = FondoClaro,
+    surfaceVariant = SuperficieVariante,
+    onSurfaceVariant = TextoSecundario,
+    error = RojoEgreso
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+// Colores de la app en modo oscuro
+private val DarkColorScheme = darkColorScheme(
+    primary = AzulZarorNoche,
+    onPrimary = AzulZarorOscuro,
+    primaryContainer = AzulZaror,
+    onPrimaryContainer = AzulZarorClaro,
+    secondary = AmbarZarorNoche,
+    onSecondary = AmbarZarorOscuro,
+    secondaryContainer = AmbarContenedorNoche,
+    onSecondaryContainer = AmbarZarorClaro,
+    tertiary = VerdeAzuladoNoche,
+    background = FondoOscuro,
+    surface = FondoOscuro,
+    surfaceVariant = SuperficieVarianteNoche,
+    onSurfaceVariant = TextoSecundarioNoche
 )
 
 @Composable
 fun MyApplicationTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
+    // Siempre usamos los colores de la junta (sin "colores dinámicos" del fondo de pantalla)
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
     MaterialTheme(
         colorScheme = colorScheme,
