@@ -6,7 +6,8 @@ data class LoginUiState(
     val password: String = "",
     val errorEmail: String? = null,
     val errorPassword: String? = null,
-    val errorGeneral: String? = null
+    val errorGeneral: String? = null,
+    val cargando: Boolean = false      // true mientras esperamos a la API
 )
 
 // estado del formulario de registro
@@ -19,7 +20,8 @@ data class RegistroUiState(
     val errorRut: String? = null,
     val errorEmail: String? = null,
     val errorPassword: String? = null,
-    val errorGeneral: String? = null
+    val errorGeneral: String? = null,
+    val cargando: Boolean = false
 ) {
     val sinErrores: Boolean
         get() = errorNombre == null && errorRut == null && errorEmail == null && errorPassword == null

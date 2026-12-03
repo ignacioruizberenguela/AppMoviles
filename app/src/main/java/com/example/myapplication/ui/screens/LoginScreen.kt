@@ -86,16 +86,17 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         Button(
-            onClick = {
-                if (authViewModel.iniciarSesion()) {
-                    authViewModel.usuarioActual?.let { onLoginSuccess(it.rol) }
-                }
-            },
+            onClick = { authViewModel.iniciarSesion(onLoginSuccess) },
+            enabled = !estado.cargando,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp)
         ) {
-            Text("LOGIN")
+            if (estado.cargando) {
+                CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+            } else {
+                Text("LOGIN")
+            }
         }
 
         TextButton(onClick = { onGoToSignup() }) {

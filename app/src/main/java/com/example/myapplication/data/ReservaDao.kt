@@ -19,4 +19,7 @@ interface ReservaDao {
 
     @Query("DELETE FROM Reserva WHERE id = :id")
     suspend fun eliminar(id: Int)
+
+    @Query("DELETE FROM Reserva")   // se usa al sincronizar con la API
+    suspend fun borrarTodas()
 }

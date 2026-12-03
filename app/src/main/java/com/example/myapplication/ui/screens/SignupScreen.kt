@@ -103,14 +103,17 @@ fun SignupScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         Button(
-            onClick = {
-                if (authViewModel.registrar()) onSignupSuccess()
-            },
+            onClick = { authViewModel.registrar(onSignupSuccess) },
+            enabled = !estado.cargando,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp)
         ) {
-            Text(text = "REGISTRARSE")
+            if (estado.cargando) {
+                CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+            } else {
+                Text(text = "REGISTRARSE")
+            }
         }
 
         Spacer(modifier = Modifier.height(12.dp))

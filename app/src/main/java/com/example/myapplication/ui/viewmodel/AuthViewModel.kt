@@ -4,10 +4,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.myapplication.data.Resultado
 import com.example.myapplication.data.ZarorRepository
 import com.example.myapplication.model.Rol
 import com.example.myapplication.model.Usuario
-import com.example.myapplication.util.limpiarRut
 import com.example.myapplication.util.validarEmail
 import com.example.myapplication.util.validarNombre
 import com.example.myapplication.util.validarPassword
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 class AuthViewModel : ViewModel() {
 
@@ -54,8 +56,9 @@ class AuthViewModel : ViewModel() {
         }
     }
 
-    // Devuelve true si inició sesión
-    fun iniciarSesion(): Boolean {
+    // Pregunta a la API. Si sale bien, llama a alEntrar(rol) para navegar.
+    // Sin conexión: intenta con los usuarios guardados en el celular (Room).
+    fun iniciarSesion(alEntrar: (Rol) -> Unit) {
         val estado = _loginState.value
         val errorEmail = validarEmail(estado.email)
         val errorPassword = if (estado.password.isBlank()) "Ingresa tu contraseña" else null
@@ -63,24 +66,41 @@ class AuthViewModel : ViewModel() {
         // 1) Errores de formato → se muestran debajo de cada campo
         if (errorEmail != null || errorPassword != null) {
             _loginState.update { it.copy(errorEmail = errorEmail, errorPassword = errorPassword) }
-            return false
+            return
         }
 
-        // 2) Buscar al usuario
-        val usuario = repo.usuarios.find {
-            it.email.equals(estado.email.trim(), ignoreCase = true) && it.password == estado.password
+        val email = estado.email.trim()
+        _loginState.update { it.copy(cargando = true, errorGeneral = null) }
+
+        // 2) Llamada a la API en una corrutina (no congela la pantalla)
+        viewModelScope.launch {
+            val usuario: Usuario? = when (val r = repo.login(email, estado.password)) {
+                is Resultado.Ok -> r.dato
+                is Resultado.Error -> {
+                    _loginState.update { it.copy(cargando = false, errorGeneral = r.mensaje) }
+                    null
+                }
+                Resultado.SinConexion -> {
+                    // Modo sin conexión: buscamos en Room
+                    val local = repo.usuarios.find {
+                        it.email.equals(email, ignoreCase = true) && it.password == estado.password
+                    }
+                    if (local == null) {
+                        _loginState.update {
+                            it.copy(cargando = false, errorGeneral = "Sin conexión con el servidor y no hay datos guardados para ese mail")
+                        }
+                    }
+                    local
+                }
+            }
+
+            if (usuario != null) {
+                usuarioActual = usuario
+                repo.guardarSesion(usuario)
+                _loginState.value = LoginUiState()   // limpia el formulario
+                alEntrar(usuario.rol)
+            }
         }
-        if (usuario == null) {
-            _loginState.update { it.copy(errorGeneral = "Mail o contraseña incorrectos") }
-            return false
-        }
-
-        usuarioActual = usuario
-
-        repo.guardarSesion(usuario)
-
-        _loginState.value = LoginUiState()   // limpia el formulario
-        return true
     }
 
     // =====================================================
@@ -105,8 +125,8 @@ class AuthViewModel : ViewModel() {
         _registroState.update { it.copy(password = valor, errorPassword = validarPassword(valor), errorGeneral = null) }
     }
 
-    // Devuelve true si se registró
-    fun registrar(): Boolean {
+    // Crea la cuenta en la API. Si sale bien, llama a alRegistrarse() para navegar.
+    fun registrar(alRegistrarse: () -> Unit) {
         val estado = _registroState.value
 
         // 1) Validar todos los campos (también los que nunca se tocaron)
@@ -118,33 +138,35 @@ class AuthViewModel : ViewModel() {
         )
         if (!validado.sinErrores) {
             _registroState.value = validado
-            return false
+            return
         }
 
-        // 2) Que no exista otra cuenta con el mismo mail o RUT
-        if (repo.usuarios.any { it.email.equals(estado.email.trim(), ignoreCase = true) }) {
-            _registroState.update { it.copy(errorEmail = "Ya existe una cuenta con ese mail") }
-            return false
-        }
-        if (repo.usuarios.any { limpiarRut(it.rut) == limpiarRut(estado.rut) }) {
-            _registroState.update { it.copy(errorRut = "Ya existe una cuenta con ese RUT") }
-            return false
-        }
+        _registroState.update { it.copy(cargando = true, errorGeneral = null) }
 
-        // 3) Crear la cuenta: el que se registra entra como VECINO
-        repo.guardarUsuario(
-            Usuario(
+        // 2) La API revisa que no exista otra cuenta con el mismo mail o RUT
+        //    y crea al usuario como VECINO
+        viewModelScope.launch {
+            val r = repo.registrar(
                 nombre = estado.nombre.trim(),
                 rut = estado.rut.trim(),
                 email = estado.email.trim(),
-                rol = Rol.VECINO,
                 password = estado.password
             )
-        )
-        usuarioActual = repo.usuarios.find { it.email.equals(estado.email.trim(), ignoreCase = true) }
-        usuarioActual?.let { repo.guardarSesion(it) }
-        _registroState.value = RegistroUiState()
-        return true
+            when (r) {
+                is Resultado.Ok -> {
+                    usuarioActual = r.dato
+                    repo.guardarSesion(r.dato)
+                    _registroState.value = RegistroUiState()
+                    alRegistrarse()
+                }
+                is Resultado.Error ->
+                    _registroState.update { it.copy(cargando = false, errorGeneral = r.mensaje) }
+                Resultado.SinConexion ->
+                    _registroState.update {
+                        it.copy(cargando = false, errorGeneral = "Necesitas conexión con el servidor para crear tu cuenta")
+                    }
+            }
+        }
     }
 
     // =====================================================

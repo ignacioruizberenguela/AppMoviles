@@ -22,4 +22,7 @@ interface UsuarioDao {
 
     @Query("DELETE FROM Usuario WHERE id = :id")
     suspend fun eliminar(id: Int)
+
+    @Query("DELETE FROM Usuario")   // se usa al sincronizar con la API
+    suspend fun borrarTodos()
 }

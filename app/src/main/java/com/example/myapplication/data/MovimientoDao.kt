@@ -19,4 +19,7 @@ interface MovimientoDao {
 
     @Query("DELETE FROM Movimiento WHERE id = :id")
     suspend fun eliminar(id: Int)
+
+    @Query("DELETE FROM Movimiento")   // se usa al sincronizar con la API
+    suspend fun borrarTodos()
 }

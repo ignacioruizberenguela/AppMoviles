@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -53,6 +54,11 @@ fun ZarorApp() {
             snackbarHostState.currentSnackbarData?.dismiss()   // reemplaza el mensaje anterior
             snackbarHostState.showSnackbar(mensaje)
         }
+    }
+
+    // Mensajes que vienen del repositorio (errores de la API, sin conexión...)
+    LaunchedEffect(Unit) {
+        ZarorRepository.mensajes.collect { avisar(it) }
     }
 
     // ViewModels compartidos por toda la app
@@ -134,6 +140,10 @@ fun ZarorApp() {
                             }
                         },
                         actions = {
+                            // Vuelve a traer los datos desde la API
+                            IconButton(onClick = { ZarorRepository.sincronizarAhora() }) {
+                                Icon(Icons.Default.Refresh, contentDescription = "Actualizar")
+                            }
                             IconButton(onClick = { cerrarSesion() }) {
                                 Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Cerrar sesión")
                             }
