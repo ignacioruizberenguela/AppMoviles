@@ -1,12 +1,43 @@
 package com.example.myapplication.ui.viewmodel
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.myapplication.data.ZarorRepository
+import com.example.myapplication.data.remote.FeriadosClient
 import com.example.myapplication.model.*
+import kotlinx.coroutines.launch
 
 class ReservaViewModel : ViewModel() {
 
     private val repo = ZarorRepository
+
+    // ---------- Feriados (API externa date.nager.at) ----------
+    // "2026-12-25" → "Navidad". Vacío mientras carga o si no hay internet.
+    var feriados by mutableStateOf<Map<String, String>>(emptyMap())
+        private set
+
+    init {
+        cargarFeriados()
+    }
+
+    // Trae los feriados de este año y del siguiente
+    private fun cargarFeriados() {
+        viewModelScope.launch {
+            try {
+                val anio = repo.fechaHoy().take(4).toInt()
+                val lista = FeriadosClient.api.feriados(anio) + FeriadosClient.api.feriados(anio + 1)
+                feriados = lista.associate { it.date to it.localName }
+            } catch (e: Exception) {
+                // Sin internet: el formulario funciona igual, solo que sin el aviso de feriado
+            }
+        }
+    }
+
+    // Nombre del feriado de esa fecha, o null si es un día normal
+    fun feriadoEn(fecha: String): String? = feriados[fecha]
 
     val reservas get() = repo.reservas
 
