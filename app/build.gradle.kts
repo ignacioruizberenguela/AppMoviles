@@ -40,6 +40,10 @@ android {
     buildFeatures {
         compose = true
     }
+    // Pruebas unitarias: si algo llama a una clase de Android, devuelve un valor por defecto en vez de fallar
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 dependencies {
