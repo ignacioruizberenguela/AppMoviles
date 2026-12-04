@@ -18,7 +18,7 @@ Proyecto de **DSY1105 — Desarrollo de Aplicaciones Móviles** (DUOC UC).
 
 ## Tecnologías
 
-- **Kotlin + Jetpack Compose** con **Material 3** (paleta y tema propios)
+- **Kotlin + Jetpack Compose**
 - **MVVM**: pantallas → ViewModels (`StateFlow`) → `ZarorRepository` (única fuente de datos)
 - **Navigation Compose** con transiciones animadas
 - **Room**: copia local de los datos (la app funciona sin conexión)
@@ -82,13 +82,21 @@ El reporte queda en `app/build/reports/tests/testDebugUnitTest/index.html`.
 
 ## Certificado APK
 
+**Generar el APK** (desde la raíz del proyecto, con Java 17):
+
+```powershell
+.\gradlew assembleRelease
+```
+
+El archivo queda en `app/build/outputs/apk/release/app-release.apk`.
+Si no existe `keystore.properties`, Gradle genera `app-release-unsigned.apk` (sin firma).
+
 **Verificar la firma:**
 
 ```powershell
 $bt = Get-ChildItem "$env:LOCALAPPDATA\Android\Sdk\build-tools" | Sort-Object Name | Select-Object -Last 1
 & "$($bt.FullName)\apksigner.bat" verify --print-certs app\build\outputs\apk\release\app-release.apk
 ```
-
 
 ## Equipo
 
