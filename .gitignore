@@ -18,3 +18,8 @@ local.properties
 #vs code y emulador
 .vscode/
 .idea/deviceHardwareInput.xml
+
+# firma del APK (nunca subir)
+keystore/
+keystore.properties
+*.jks

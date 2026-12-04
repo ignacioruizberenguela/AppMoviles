@@ -1,6 +1,6 @@
 # Junta Zaror — App de arriendos y finanzas
 
-App Android para la **Junta de Vecinos Población Zaror** (Cerrillos). Permite a los vecinos pedir la sede en arriendo y a la directiva aprobar solicitudes y llevar las finanzas de la junta.
+App Android para la **Junta de Vecinos Población Zaror**. Permite a los vecinos pedir la sede en arriendo y a la directiva aprobar solicitudes y llevar las finanzas de la junta.
 
 Proyecto de **DSY1105 — Desarrollo de Aplicaciones Móviles** (DUOC UC).
 
@@ -79,6 +79,16 @@ Son 23 pruebas en `app/src/test/`:
 - **ApiTest:** conversión de los datos de la API y mensajes de error
 
 El reporte queda en `app/build/reports/tests/testDebugUnitTest/index.html`.
+
+## Certificado APK
+
+**Verificar la firma:**
+
+```powershell
+$bt = Get-ChildItem "$env:LOCALAPPDATA\Android\Sdk\build-tools" | Sort-Object Name | Select-Object -Last 1
+& "$($bt.FullName)\apksigner.bat" verify --print-certs app\build\outputs\apk\release\app-release.apk
+```
+
 
 ## Equipo
 
