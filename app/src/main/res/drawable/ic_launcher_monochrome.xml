@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Versión de un solo color (Android 13+ la usa con "íconos temáticos").
+     La Z queda como hueco dentro de la casa. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.14"
+        android:scaleY="0.14"
+        android:translateX="18.16"
+        android:translateY="17.88">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M256,94 L414,230 L414,418 L98,418 L98,230 Z M200,248 L312,248 L312,278 L252,342 L312,342 L312,372 L200,372 L200,342 L260,278 L200,278 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M324,118 H352 A6,6 0 0 1 358,124 V182 A6,6 0 0 1 352,188 H324 A6,6 0 0 1 318,182 V124 A6,6 0 0 1 324,118 Z" />
+    </group>
+</vector>
